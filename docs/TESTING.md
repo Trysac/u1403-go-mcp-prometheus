@@ -7,27 +7,19 @@ go test -cover .          # tests with coverage summary
 go run ./scripts/check    # every gate, as CI and the factory run it
 ```
 
+Note: this revision contains no `_test.go` files and no `scripts/check` program in the supplied code, so these commands currently report no tests.
+
 ## Policy
 
-- Statement coverage of the library (every package except `scripts/`) must stay at or above 80 %;
-  the gate fails below it.
-- Tests live in package `gomcpprometheus_test` and exercise the public API only. They assert every
-  observable effect: return values, returned errors (`errors.Is`) and their messages.
-- Prefer table-driven tests with `t.Run` subtests; document usage with runnable `Example`
-  functions, which `go test` verifies through their `// Output:` comments.
-- The race detector runs whenever cgo and a C compiler are available (always in Linux CI); the
-  gate prints why when it has to run without it.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+- Statement coverage of the library must stay at or above 80 %; the gate is intended to fail below it.
+- Tests are intended to live in package `gomcpprometheus_test` and exercise the public API only, asserting return values, returned errors (`errors.Is`) and their messages.
+- Table-driven tests with `t.Run` subtests are preferred; usage is to be documented with runnable `Example` functions verified through `// Output:` comments.
+- Tests must be deterministic: no network, no wall clock, no dependence on test order. Tests use a mock Prometheus HTTP API by default; a real Prometheus is used only when PROMETHEUS_URL is set, and otherwise the test skips with a warning.
+- Each bug fix is intended to start with a failing test that reproduces it.
 
-## Tiers
+## Existing tests
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance on small
-  fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Start the file with `//go:build conformance`; `scripts/check` adds `-tags=conformance` only in CI
-  (unless `FABRICA_CI=1`). The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools are installed
-  by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download against a pinned SHA-256), and
-  tagged tests skip cleanly when their tool is missing.
+None in this revision. The specified acceptance tests (range, step and series limits; template injection; audit line content) are not yet written.
 
 ## Layout
 

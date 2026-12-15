@@ -8,8 +8,7 @@ MCP server for Prometheus with bounded PromQL queries (range, resolution, max se
 
 ## Problem
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+An AI agent that can query Prometheus without restriction can overload it with very long time ranges, very fine steps or selectors that match a huge number of series. Operators who expose Prometheus to such an agent currently have no per-query limits and no per-call record of what was asked. This library is meant to validate each PromQL query against configurable limits, offer typed safe query templates and write one audit line per call. In this revision the validation, template and audit code is not yet present, so the problem is described as the target, not as delivered behavior.
 
 ## Install
 
@@ -21,27 +20,21 @@ Requires Go 1.23 or newer. No dependencies outside the standard library.
 
 ## Usage
 
-```go
-package main
+The repository currently exports no identifiers, so no Go usage example can compile against it yet. To list the public surface of the module as it exists:
 
-import (
-	"errors"
-	"fmt"
-
-	"github.com/Trysac/u1403-go-mcp-prometheus"
-)
-
-func main() {
-	// Normalize trims surrounding whitespace and lower-cases the text.
-	out, _ := gomcpprometheus.Normalize("  Hello World ")
-	fmt.Println(out) // -> "hello world"
-
-	// Blank input is rejected explicitly instead of returning an empty string.
-	if _, err := gomcpprometheus.Normalize("   "); errors.Is(err, gomcpprometheus.ErrBlank) {
-		fmt.Println("rejected:", err)
-	}
-}
+```sh
+go doc github.com/Trysac/u1403-go-mcp-prometheus
 ```
+
+## Public API
+
+No exported functions, types, sentinel errors, limits or options exist in this revision. The planned surface, taken from the specification, covers:
+
+- limit checks for query range, step (minimum resolution) and estimated series count;
+- typed query templates (for example error rate and latency percentile) that cannot carry arbitrary PromQL;
+- an audit writer that emits one JSON line per call with time, tool, query hash, range, step, series count, duration and verdict, without sample values.
+
+The MCP stdio server and the HTTP client to Prometheus are not part of this revision. Error names and default limits will be documented here once they are implemented.
 
 ## Documentation
 
@@ -49,6 +42,8 @@ func main() {
 - [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
 - [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
 - [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+
+Security model and known limits: [docs/SECURITY.md](docs/SECURITY.md).
 
 ## License
 
