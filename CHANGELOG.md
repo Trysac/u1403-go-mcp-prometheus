@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Add range/step/series limit checks, safe PromQL templates and a JSON audit writer.
 - Initial project structure from the factory utility template.
